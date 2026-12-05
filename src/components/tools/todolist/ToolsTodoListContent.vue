@@ -19,7 +19,7 @@ const todoList = defineModel<TodoList>("todoList", { required: true });
 
     <div class="todo-items">
       <p class="explainer">
-        Här listas saker som kan behöva åtgärdas i din årsredovisning. Du bockar
+        Här listas saker som kan behöva åtgärdas i årsredovisningen. Du bockar
         av uppgifterna själv genom att klicka på dem.
       </p>
 

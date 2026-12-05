@@ -169,6 +169,12 @@ a {
   }
 }
 
+// Inmatningsfält
+input:not(:focus):invalid {
+  outline: 3px solid $danger !important;
+  transition: none;
+}
+
 // Kort
 .card {
   border-color: $border-color;

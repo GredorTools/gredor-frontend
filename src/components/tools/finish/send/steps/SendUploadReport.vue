@@ -23,8 +23,11 @@ const props = defineProps<
     /** Årsredovisningen i iXBRL-format. */
     ixbrl: string;
 
-    /** Användarens e-postadress för aviseringar från Bolagsverket. */
-    notificationEmail: string;
+    /** Anvigna e-postadresser för aviseringar från Bolagsverket. */
+    notificationEmailList: string[];
+
+    /** Personnummer på den som skriver under fastställelseintyget. */
+    signerPnr: string;
   }
 >();
 
@@ -47,7 +50,8 @@ async function performRequest() {
   result.value = await submitSubmission({
     arsredovisning: props.arsredovisning,
     ixbrl: props.ixbrl,
-    notificationEmail: props.notificationEmail,
+    notificationEmailList: props.notificationEmailList,
+    signerPnr: props.signerPnr,
   });
 }
 
@@ -68,21 +72,45 @@ onMounted(() => {
     <div v-if="loading">Laddar upp – det kan ta några sekunder…</div>
 
     <div v-if="result != null">
-      <p>
+      <p v-if="result.avsandare === result.undertecknare">
         Årsredovisningen är nu uppladdad till ditt egna utrymme hos
         Bolagsverket.
       </p>
+      <p v-else>
+        Årsredovisningen är nu uppladdad till eget utrymme för
+        <strong>
+          {{ arsredovisning.faststallelseintyg.underskrift.tilltalsnamn }}
+          {{ arsredovisning.faststallelseintyg.underskrift.efternamn }}</strong
+        >.
+      </p>
 
       <p>
-        <a :href="result.url" target="_blank">
+        <a
+          v-if="result.avsandare === result.undertecknare"
+          :href="result.url"
+          target="_blank"
+        >
           Du kan nu klicka här för att signera den.
         </a>
+        <template v-else>
+          {{ arsredovisning.faststallelseintyg.underskrift.tilltalsnamn }}
+          {{ arsredovisning.faststallelseintyg.underskrift.efternamn }} kan nu
+          signera årsredovisningen i
+          <a :href="result.url" target="_blank"
+            >Bolagsverkets e&#x2011;tjänst.</a
+          >
+        </template>
+      </p>
+
+      <p>
+        Länken till e-tjänsten ska också ha skickats till den/de
+        e&#x2011;postadresser du angav.
       </p>
 
       <p class="mb-0">
         <strong>
           Observera att årsredovisningen inte är mottagen av Bolagsverket förrän
-          du har signerat den i deras e-tjänst.
+          man har signerat den i deras e-tjänst.
         </strong>
       </p>
     </div>

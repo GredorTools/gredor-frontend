@@ -73,8 +73,8 @@ watch(arsredovisningGredorFile, async () => {
         data-testid="send-wizard-gredor-file-input"
       />
 
-      Filen ska du ha laddat ner i samband med att du färdigställde din
-      årsredovisning inför årsstämman.
+      Filen ska du ha laddat ner i samband med att årsredovisningen
+      färdigställdes inför årsstämman.
     </div>
 
     <CommonWizardButtons

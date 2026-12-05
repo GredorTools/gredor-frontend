@@ -14,13 +14,9 @@ import CommonWizardButtons, {
 import type { CommonStepProps } from "@/components/tools/finish/common/steps/CommonStepProps.ts";
 import CommonModalSubtitle from "@/components/common/CommonModalSubtitle.vue";
 import { isFaststallseintygRequiresStammansResultatdisposition } from "@/data/faststallelseintyg.ts";
+import { usePersonalNumberValidation } from "@/components/common/composables/usePersonalNumberValidation.ts";
 
-defineProps<
-  CommonStepProps & {
-    /** Personnummer på den som skriver under fastställelseintyget. */
-    personalNumber: string;
-  }
->();
+defineProps<CommonStepProps>();
 
 /** Årsredovisningen som ska skickas in till Bolagsverket. */
 const arsredovisning = defineModel<Arsredovisning | undefined>(
@@ -29,6 +25,11 @@ const arsredovisning = defineModel<Arsredovisning | undefined>(
     required: true,
   },
 );
+
+/** Personnummer på den som skriver under fastställelseintyget. */
+const signerPnr = defineModel<string>("signerPnr", {
+  required: true,
+});
 
 const emit = defineEmits<CommonWizardButtonsEmits>();
 
@@ -50,6 +51,9 @@ const isValidFaststallelseintyg = computed(() => {
       ))
   );
 });
+
+const { personalNumberCorrectFormatAndValidLuhn } =
+  usePersonalNumberValidation(signerPnr);
 </script>
 
 <template>
@@ -60,8 +64,8 @@ const isValidFaststallelseintyg = computed(() => {
     <div v-if="arsredovisning">
       <div>
         <EditFaststallelseintyg
-          :arsredovisning="arsredovisning"
-          :personal-number="personalNumber"
+          v-model:arsredovisning="arsredovisning"
+          v-model:signer-pnr="signerPnr"
         />
       </div>
       <h5>Förhandsgranskning</h5>
@@ -74,7 +78,9 @@ const isValidFaststallelseintyg = computed(() => {
       </div>
     </div>
     <CommonWizardButtons
-      :next-button-disabled="!isValidFaststallelseintyg"
+      :next-button-disabled="
+        !isValidFaststallelseintyg || !personalNumberCorrectFormatAndValidLuhn
+      "
       @go-to-previous-step="emit('goToPreviousStep')"
       @go-to-next-step="emit('goToNextStep')"
     />

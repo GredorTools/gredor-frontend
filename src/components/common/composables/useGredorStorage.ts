@@ -12,7 +12,7 @@ const localStores = [
 // Fält som sparas i sessionStorage
 const sessionStores = [
   "UserPersonalNumber", // användarens personnummer
-  "UserNotificationEmail", // användarens e-postadress för aviseringar
+  "UserNotificationEmailList", // angivna e-postadresser för aviseringar
 ] as const;
 
 type Store = (typeof localStores)[number] | (typeof sessionStores)[number];
