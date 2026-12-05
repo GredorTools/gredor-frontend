@@ -9,9 +9,11 @@ import CommonWizardButtons, {
 } from "@/components/common/CommonWizardButtons.vue";
 import type { CommonStepProps } from "@/components/tools/finish/common/steps/CommonStepProps.ts";
 import CommonModalSubtitle from "@/components/common/CommonModalSubtitle.vue";
-import { computed } from "vue";
 import type { Arsredovisning } from "@/model/arsredovisning/Arsredovisning.ts";
-import LuhnAlgorithm from "@designbycode/luhn-algorithm";
+import {
+  personalNumberRegex,
+  usePersonalNumberValidation,
+} from "@/components/common/composables/usePersonalNumberValidation.ts";
 
 defineProps<
   CommonStepProps & {
@@ -32,13 +34,10 @@ const personalNumber = defineModel<string>("personalNumber", {
 
 const emit = defineEmits<CommonWizardButtonsEmits>();
 
-const personnummerRegex = /^\d{12}$/;
-
-const personnummerCorrectFormatButInvalidLuhn = computed(
-  () =>
-    personnummerRegex.test(personalNumber.value) &&
-    !LuhnAlgorithm.isValid(personalNumber.value.substring(2)),
-);
+const {
+  personalNumberCorrectFormatButInvalidLuhn,
+  personalNumberCorrectFormatAndValidLuhn,
+} = usePersonalNumberValidation(personalNumber);
 </script>
 
 <template>
@@ -52,13 +51,13 @@ const personnummerCorrectFormatButInvalidLuhn = computed(
 
       <p>
         Gredor har möjlighet att redan nu köra Bolagsverkets automatiska
-        kontroller på din årsredovisning. Kontrollerna är av begränsad
-        omfattning, men de kan vara till hjälp för att upptäcka såväl vanliga
-        som ovanliga fel. För att använda funktionen behöver du som initierar
-        detta kunna identifiera dig med BankID.
+        kontroller på årsredovisningen. Kontrollerna är av begränsad omfattning,
+        men de kan vara till hjälp för att upptäcka såväl vanliga som ovanliga
+        fel. För att använda funktionen behöver du som initierar detta kunna
+        identifiera dig med BankID.
       </p>
 
-      <p>Vill du kontrollera din årsredovisning genom Bolagsverket?</p>
+      <p>Vill du kontrollera årsredovisningen genom Bolagsverket?</p>
 
       <div class="format-radios">
         <div class="form-check">
@@ -95,11 +94,12 @@ const personnummerCorrectFormatButInvalidLuhn = computed(
         <p>Format: ÅÅÅÅMMDDXXXX (12 siffror utan bindestreck)</p>
         <input
           v-model.trim="personalNumber"
+          :pattern="personalNumberRegex.source"
           maxlength="12"
           placeholder="Skriv personnummer här…"
           type="text"
         />
-        <strong v-if="personnummerCorrectFormatButInvalidLuhn" class="ms-2"
+        <strong v-if="personalNumberCorrectFormatButInvalidLuhn" class="ms-2"
           >Ogiltigt personnummer.</strong
         >
       </div>
@@ -108,9 +108,7 @@ const personnummerCorrectFormatButInvalidLuhn = computed(
     <CommonWizardButtons
       :next-button-disabled="
         callBolagsverket === undefined ||
-        (callBolagsverket &&
-          (!personnummerRegex.test(personalNumber) ||
-            personnummerCorrectFormatButInvalidLuhn)) ||
+        (callBolagsverket && !personalNumberCorrectFormatAndValidLuhn) ||
         false
       "
       :previous-button-hidden="currentStepNumber === 1"

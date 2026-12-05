@@ -22,11 +22,10 @@ const emit = defineEmits<CommonWizardButtonsEmits>();
     </CommonModalSubtitle>
 
     <p class="mb-0">
-      Du är på väg att ladda upp årsredovisningen till ditt egna utrymme hos
-      Bolagsverket.
+      Du är på väg att ladda upp årsredovisningen till Bolagsverket.
       <strong class="text-decoration-underline">
         Observera att årsredovisningen inte är mottagen av Bolagsverket förrän
-        du har signerat den i deras e-tjänst.
+        man har signerat den i deras e-tjänst.
       </strong>
     </p>
 

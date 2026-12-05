@@ -25,15 +25,17 @@ export function useSubmitSubmissionApi(composableParams: {
    * @param params - Parametrar för anropet. Fält:
    *   - arsredovisning - Årsredovisningen som valideras.
    *   - ixbrl - Årsredovisningen i iXBRL-format.
-   *   - notificationEmail - E-postadress som Bolagsverket kan skicka
+   *   - notificationEmailList - E-postadress(er) som Bolagsverket kan skicka
    *     aviseringar till.
+   *   - signerPnr - Personnummer på den som skriver under fastställelseintyget.
    */
   async function submitSubmission(params: {
     arsredovisning: Arsredovisning;
     ixbrl: string;
-    notificationEmail: string;
+    notificationEmailList: string[];
+    signerPnr: string;
   }) {
-    const { arsredovisning, ixbrl, notificationEmail } = params;
+    const { arsredovisning, ixbrl, notificationEmailList, signerPnr } = params;
 
     loading.value = true;
     try {
@@ -48,7 +50,8 @@ export function useSubmitSubmissionApi(composableParams: {
               "",
             ),
           ixbrl: base64encode(ixbrl),
-          aviseringEpost: notificationEmail,
+          aviseringEpostList: notificationEmailList,
+          signerPnr,
         },
         params: {
           cookie: {

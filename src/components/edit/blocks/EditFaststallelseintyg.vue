@@ -18,16 +18,23 @@ import {
 import { handleEventForInputWithValueWhitelist } from "@/util/inputUtils.ts";
 import { computed } from "vue";
 import { isBeloppradMonetary } from "@/model/arsredovisning/beloppradtyper/BeloppradMonetary.ts";
-
-defineProps<{
-  /** Personnummer på den som skriver under fastställelseintyget. */
-  personalNumber: string;
-}>();
+import {
+  personalNumberRegex,
+  usePersonalNumberValidation,
+} from "@/components/common/composables/usePersonalNumberValidation.ts";
 
 /** Årsredovisningen som innehåller fastställelseintyget. */
 const arsredovisning = defineModel<Arsredovisning>("arsredovisning", {
   required: true,
 });
+
+/** Personnummer på den som skriver under fastställelseintyget. */
+const signerPnr = defineModel<string>("signerPnr", {
+  required: true,
+});
+
+const { personalNumberCorrectFormatButInvalidLuhn } =
+  usePersonalNumberValidation(signerPnr);
 
 // Vi visar bara relevanta beslut för resultatdisposition, dvs alternativ för
 // vinst om fritt eget kapital är >= 0 och förlust om fritt eget kapital är < 0
@@ -138,7 +145,7 @@ const availableResultatdispositionBeslut = computed(() => {
   <div class="form-section">
     <div class="row">
       <div class="form-group col">
-        <label for="tilltalsnamn">Ditt tilltalsnamn:</label>
+        <label for="tilltalsnamn">Tilltalsnamn:</label>
         <input
           id="tilltalsnamn"
           v-model.trim="
@@ -149,7 +156,7 @@ const availableResultatdispositionBeslut = computed(() => {
         />
       </div>
       <div class="form-group col">
-        <label for="efternamn">Ditt/dina efternamn:</label>
+        <label for="efternamn">Efternamn:</label>
         <input
           id="efternamn"
           v-model.trim="arsredovisning.faststallelseintyg.underskrift.efternamn"
@@ -158,7 +165,7 @@ const availableResultatdispositionBeslut = computed(() => {
         />
       </div>
       <div class="form-group col">
-        <label for="roll">Din befattning:</label>
+        <label for="roll">Befattning:</label>
         <select
           id="roll"
           v-model="arsredovisning.faststallelseintyg.underskrift.roll"
@@ -176,12 +183,23 @@ const availableResultatdispositionBeslut = computed(() => {
     </div>
     <div class="row">
       <div class="form-group col">
-        <span class="prefilled-label"
-          >Ditt personnummer (måste stämma överens med uppgifterna ovan):
-        </span>
-        <span data-testid="faststallelseintyg-person-personnummer">
-          {{ personalNumber }}
-        </span>
+        <label for="personnummer">Personnummer:</label>
+        <input
+          id="personnummer"
+          v-model.trim="signerPnr"
+          :pattern="personalNumberRegex.source"
+          maxlength="12"
+          class="form-control"
+          type="text"
+        />
+      </div>
+      <div class="col d-flex align-items-center">
+        Format: ÅÅÅÅMMDDXXXX<br />(12 siffror utan bindestreck)
+      </div>
+      <div class="col d-flex align-items-center">
+        <strong v-if="personalNumberCorrectFormatButInvalidLuhn" class="ms-2"
+          >Ogiltigt personnummer.</strong
+        >
       </div>
     </div>
   </div>
@@ -209,8 +227,7 @@ const availableResultatdispositionBeslut = computed(() => {
   }
 }
 
-label,
-.prefilled-label {
+label {
   font-weight: bold;
   margin-bottom: $spacing-sm;
   color: #333;

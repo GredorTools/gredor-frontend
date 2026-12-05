@@ -12,6 +12,8 @@ components:
           pattern: "^\\d{12}$"
     AuthStatusResponse:
       type: object
+      required:
+      - loggedIn
       properties:
         loggedIn:
           type: boolean
@@ -49,6 +51,8 @@ components:
           type: string
     BankIdStatusFailedData:
       type: object
+      required:
+      - hintCode
       properties:
         hintCode:
           type:
@@ -58,6 +62,7 @@ components:
       type: object
       required:
       - qrCodeImageBase64
+      - hintCode
       properties:
         qrCodeImageBase64:
           type: string
@@ -75,8 +80,6 @@ components:
           pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
     BankIdStatusResponse:
       type: object
-      required:
-      - status
       properties:
         orderRef:
           type:
@@ -100,6 +103,8 @@ components:
           anyOf:
           - $ref: "#/components/schemas/BankIdStatusFailedData"
           - type: "null"
+      required:
+      - status
     BolagsverketPreparationRequest:
       type: object
       required:
@@ -123,6 +128,8 @@ components:
       required:
       - foretagsnamn
       - rakenskapsperioder
+      - harVerkstallandeDirektor
+      - harLikvidator
       properties:
         foretagsnamn:
           type: string
@@ -139,7 +146,6 @@ components:
       required:
       - foretagOrgnr
       - ixbrl
-      - aviseringEpost
       properties:
         foretagOrgnr:
           type: string
@@ -148,7 +154,21 @@ components:
           type: string
           format: binary
         aviseringEpost:
-          type: string
+          type:
+          - string
+          - "null"
+          deprecated: true
+        aviseringEpostList:
+          type:
+          - array
+          - "null"
+          items:
+            type: string
+        signerPnr:
+          type:
+          - string
+          - "null"
+          pattern: "^\\d{12}$"
     BolagsverketValidationRequest:
       type: object
       required:
@@ -275,12 +295,14 @@ paths:
           type:
           - string
           - "null"
+        required: true
       - name: token
         in: cookie
         schema:
           type:
           - string
           - "null"
+        required: true
       requestBody:
         content:
           application/json:
@@ -487,4 +509,4 @@ servers:
 - url: https://api.gredor.se
 info:
   title: gredor-backend API
-  version: 1.0.1
+  version: 1.2.5

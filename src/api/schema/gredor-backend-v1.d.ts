@@ -19,9 +19,9 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path?: never;
-                cookie?: {
-                    personalNumber?: string | null;
-                    token?: string | null;
+                cookie: {
+                    personalNumber: string | null;
+                    token: string | null;
                 };
             };
             requestBody: {
@@ -460,7 +460,7 @@ export interface components {
             personalNumber: string;
         };
         AuthStatusResponse: {
-            loggedIn?: boolean;
+            loggedIn: boolean;
         };
         BankIdCancelRequest: {
             orderRef: string;
@@ -475,11 +475,11 @@ export interface components {
             token: string;
         };
         BankIdStatusFailedData: {
-            hintCode?: string | null;
+            hintCode: string | null;
         };
         BankIdStatusPendingData: {
             qrCodeImageBase64: string;
-            hintCode?: string | null;
+            hintCode: string | null;
         };
         BankIdStatusRequest: {
             orderRef: string;
@@ -502,14 +502,17 @@ export interface components {
         BolagsverketRecordsResponse: {
             foretagsnamn: string;
             rakenskapsperioder: components["schemas"]["Rakenskapsperiod"][];
-            harVerkstallandeDirektor?: boolean;
-            harLikvidator?: boolean;
+            harVerkstallandeDirektor: boolean;
+            harLikvidator: boolean;
         };
         BolagsverketSubmissionRequest: {
             foretagOrgnr: string;
             /** Format: binary */
             ixbrl: string;
-            aviseringEpost: string;
+            /** @deprecated */
+            aviseringEpost?: string | null;
+            aviseringEpostList?: string[] | null;
+            signerPnr?: string | null;
         };
         BolagsverketValidationRequest: {
             foretagOrgnr: string;

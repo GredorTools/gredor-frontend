@@ -37,8 +37,12 @@ const emit = defineEmits<{
 
 const arsredovisning = ref<Arsredovisning | undefined>();
 const arsredovisningGredorFile = ref<File | undefined>();
-const personalNumber = useGredorStorage<string>("UserPersonalNumber", "");
-const notificationEmail = useGredorStorage<string>("UserNotificationEmail", "");
+const submitterPnr = useGredorStorage<string>("UserPersonalNumber", "");
+const notificationEmailList = useGredorStorage<string[]>(
+  "UserNotificationEmailList",
+  [],
+);
+const signerPnr = ref<string>("");
 const ixbrl = ref<string | null>(null);
 
 const currentStep = ref<
@@ -70,8 +74,8 @@ watch(currentStep, () => emit("stepChange", currentStep.value));
   />
   <SendRequestInformation
     v-if="currentStep === 'requestInformation'"
-    v-model:notification-email="notificationEmail"
-    v-model:personal-number="personalNumber"
+    v-model:notification-email-list="notificationEmailList"
+    v-model:personal-number="submitterPnr"
     :current-step-number="2"
     :num-steps="numSteps"
     class="limit-width"
@@ -82,7 +86,7 @@ watch(currentStep, () => emit("stepChange", currentStep.value));
     v-if="currentStep === 'bankIdLogin'"
     :current-step-number="3"
     :num-steps="numSteps"
-    :personal-number="personalNumber"
+    :personal-number="submitterPnr"
     class="limit-width"
     @go-to-previous-step="currentStep = 'requestInformation'"
     @go-to-next-step="currentStep = 'bolagsverketAgreement'"
@@ -98,9 +102,9 @@ watch(currentStep, () => emit("stepChange", currentStep.value));
   />
   <SendAddFaststallelseintyg
     v-if="currentStep === 'addFaststallelseintyg'"
-    :arsredovisning="arsredovisning"
+    v-model:arsredovisning="arsredovisning"
+    v-model:signer-pnr="signerPnr"
     :current-step-number="5"
-    :personal-number="personalNumber"
     :num-steps="numSteps"
     @go-to-previous-step="currentStep = 'bolagsverketAgreement'"
     @go-to-next-step="currentStep = 'generateReport'"
@@ -152,7 +156,8 @@ watch(currentStep, () => emit("stepChange", currentStep.value));
     :arsredovisning="arsredovisning"
     :current-step-number="10"
     :ixbrl="ixbrl"
-    :notification-email="notificationEmail"
+    :notification-email-list="notificationEmailList"
+    :signer-pnr="signerPnr"
     :num-steps="numSteps"
     class="limit-width"
     @go-to-previous-step="currentStep = 'finalConfirmation'"

@@ -86,9 +86,13 @@ import { getAppFullVersion } from "@/util/configUtils.ts";
             årsredovisning samt personuppgifter du skriver in. I samband med
             BankID-identifiering lagras ditt personnummer på Gredors servrar i
             en vecka för att förhindra spam, i övrigt sparas inget förutom enkla
-            anonymiserade loggar där. Däremot sparar Bolagsverket din
-            årsredovisning när du laddar upp den hos dem, annars hade tjänsten
-            varit någorlunda värdelös 😉
+            anonymiserade loggar där.
+          </p>
+
+          <p>
+            Vid uppladdning till Bolagsverket kopplas ditt personnummer till
+            årsredovisningen. Därutöver sparar Bolagsverket själva
+            årsredovisningen, annars hade tjänsten varit någorlunda värdelös 😉
           </p>
         </div>
       </div>

@@ -68,25 +68,6 @@ describe("go through send wizard", () => {
         utfall: [],
       },
     );
-
-    cy.intercept(
-      {
-        method: "POST",
-        url: "http://gredor-backend/v1/submission-flow/submit",
-      },
-      {
-        orgnr: "5560021361",
-        avsandare: "191212121212",
-        undertecknare: "191212121212",
-        url: "http://127.0.0.1",
-        handlingsinfo: {
-          typ: "arsredovisning_komplett",
-          dokumentlangd: 1337,
-          idnummer: "M0CK",
-          sha256checksumma: "123",
-        },
-      },
-    );
   });
 
   it("works through main page", () => {
@@ -101,7 +82,7 @@ describe("go through send wizard", () => {
     cy.wait(1000); // Behövs för att input-fält inte ska bete sig knasigt
 
     // Gå igenom wizard
-    wizardHappyFlow();
+    wizardHappyFlow("198605082380", "198605082380");
 
     // Stäng wizard efter att vi har gått igenom alla steg
     cy.get('[data-testid="wizard-next-button"]').click();
@@ -111,11 +92,37 @@ describe("go through send wizard", () => {
     cy.visit("http://localhost:4173/laddaupp");
 
     // Gå igenom wizard
-    wizardHappyFlow();
+    wizardHappyFlow("198605082380", "198605082380");
+  });
+
+  it("works with different people as submitter and signer", () => {
+    cy.visit("http://localhost:4173/laddaupp");
+
+    // Gå igenom wizard
+    wizardHappyFlow("198605082380", "195611012765");
   });
 });
 
-function wizardHappyFlow() {
+function wizardHappyFlow(submitterPnr: string, signerPnr: string) {
+  cy.intercept(
+    {
+      method: "POST",
+      url: "http://gredor-backend/v1/submission-flow/submit",
+    },
+    {
+      orgnr: "5560021361",
+      avsandare: submitterPnr,
+      undertecknare: signerPnr,
+      url: "http://127.0.0.1",
+      handlingsinfo: {
+        typ: "arsredovisning_komplett",
+        dokumentlangd: 1337,
+        idnummer: "M0CK",
+        sha256checksumma: "123",
+      },
+    },
+  );
+
   // Steg 1 - Ladda upp fil
   cy.get('[data-testid="send-wizard-gredor-file-input"]').selectFile(
     `cypress/fixtures/input/gredor/TestfilC.gredorfardig`,
@@ -126,10 +133,10 @@ function wizardHappyFlow() {
   // Steg 2 - Fyll i uppgifter
   cy.get('input[data-testid="send-wizard-personalnumber-input"]').click();
   cy.get('input[data-testid="send-wizard-personalnumber-input"]').type(
-    "191212121212",
+    submitterPnr,
   );
-  cy.get('input[data-testid="send-wizard-email-input"]').click();
-  cy.get('input[data-testid="send-wizard-email-input"]').type(
+  cy.get('input[data-testid="send-wizard-email-input-0"]').click();
+  cy.get('input[data-testid="send-wizard-email-input-0"]').type(
     "example@example.com",
   );
   cy.get('[data-testid="wizard-next-button"]').click();
@@ -148,6 +155,7 @@ function wizardHappyFlow() {
   cy.get("#tilltalsnamn").type("Karl");
   cy.get("#efternamn").type("Karlsson");
   cy.get("#roll").select("Styrelseledamot");
+  cy.get("#personnummer").type(signerPnr);
   cy.get("#resultatdispositionBeslut").select(
     "Årsstämman beslöt att godkänna styrelsens förslag till vinstdisposition.",
   );
@@ -174,8 +182,15 @@ function wizardHappyFlow() {
   cy.get('[data-testid="wizard-next-button"]').click();
 
   // Steg 10 - klar
-  cy.get("div.limit-width p:nth-child(1)").should(
-    "have.text",
-    " Årsredovisningen är nu uppladdad till ditt egna utrymme hos Bolagsverket. ",
-  );
+  if (submitterPnr === signerPnr) {
+    cy.get("div.limit-width p:nth-child(1)").should(
+      "have.text",
+      " Årsredovisningen är nu uppladdad till ditt egna utrymme hos Bolagsverket. ",
+    );
+  } else {
+    cy.get("div.limit-width p:nth-child(1)").should(
+      "have.text",
+      " Årsredovisningen är nu uppladdad till eget utrymme för Karl Karlsson. ",
+    );
+  }
 }

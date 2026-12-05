@@ -94,8 +94,8 @@ describe("validate generated XBRL data", () => {
         cy.get('input[data-testid="send-wizard-personalnumber-input"]').type(
           "191212121212",
         );
-        cy.get('input[data-testid="send-wizard-email-input"]').click();
-        cy.get('input[data-testid="send-wizard-email-input"]').type(
+        cy.get('input[data-testid="send-wizard-email-input-0"]').click();
+        cy.get('input[data-testid="send-wizard-email-input-0"]').type(
           "example@example.com",
         );
         cy.get('[data-testid="wizard-next-button"]').click();
@@ -112,6 +112,7 @@ describe("validate generated XBRL data", () => {
         cy.get("#tilltalsnamn").type("Karl");
         cy.get("#efternamn").type("Karlsson");
         cy.get("#roll").select("Styrelseledamot");
+        cy.get("#personnummer").type("191212121212");
 
         if (faststallelseIntyg.godkannaStyrelsensForslag) {
           cy.get("#resultatdispositionBeslut").select(

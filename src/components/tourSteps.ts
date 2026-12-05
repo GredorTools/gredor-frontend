@@ -75,15 +75,14 @@ export const tourSteps: OnboardingTourStep[] = [
       });
     },
     description:
-      "När du är klar med din årsredovisning använder du verktygen" +
+      "När du är klar med årsredovisningen använder du verktygen" +
       " här för att färdigställa och lämna in den till Bolagsverket." +
       "<ul>" +
       "<li>Verktyget <strong>Färdigställ inför årsstämma</strong> låter dig" +
       " färdigställa årsredovisningen inför företagets årsstämma.</li>" +
       "<li>Efter årsstämman använder du verktyget <strong>Ladda upp till" +
       " Bolagsverket efter årsstämma</strong> för att ladda upp" +
-      " årsredovisningen till ditt egna utrymme hos Bolagsverket (kräver" +
-      " BankID).</li>" +
+      " årsredovisningen till Bolagsverket (kräver BankID).</li>" +
       "</ul>",
   },
   {
